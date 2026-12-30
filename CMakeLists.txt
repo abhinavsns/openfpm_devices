@@ -4,6 +4,12 @@ project(openfpm_devices LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CUDA_STANDARD 17)
 
+# Cached at the end of this file: without a value here the first configure would compile this
+# module with -std=gnu++14 and the next ones with -std=c++14
+if (NOT DEFINED CMAKE_CXX_EXTENSIONS)
+	set(CMAKE_CXX_EXTENSIONS OFF)
+endif()
+
 if (CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
 	enable_testing()
 	if (CUDA_ON_BACKEND STREQUAL "SEQUENTIAL" OR CUDA_ON_BACKEND STREQUAL "OpenMP")
@@ -17,11 +23,20 @@ if (ENABLE_GARBAGE_INJECTOR)
 	set(DEFINE_GARBAGE_INJECTOR "#define GARBAGE_INJECTOR")
 endif()
 
+# The flags are cached at the end of this file, so the next configure starts from them.
+# Appending the same flag again would change every compile command and rebuild everything
+macro(openfpm_append_flag_once var flag)
+	string(FIND " ${${var}} " " ${flag} " flag_pos)
+	if (NOT "${flag}" STREQUAL "" AND flag_pos EQUAL -1)
+		string(STRIP "${${var}} ${flag}" ${var})
+	endif()
+endmacro()
+
 if (OPENMP_FOUND)
 	set(DEFINE_HAVE_OPENMP "#define HAVE_OPENMP")
-	set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
-	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
-	set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${OpenMP_EXE_LINKER_FLAGS}")
+	openfpm_append_flag_once(CMAKE_C_FLAGS "${OpenMP_C_FLAGS}")
+	openfpm_append_flag_once(CMAKE_CXX_FLAGS "${OpenMP_CXX_FLAGS}")
+	openfpm_append_flag_once(CMAKE_EXE_LINKER_FLAGS "${OpenMP_EXE_LINKER_FLAGS}")
 endif()
 
 if(CUDA_ON_CPU)
