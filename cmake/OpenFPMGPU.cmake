@@ -5,7 +5,16 @@ include(CMakeParseArguments)
 # Add an executable from OpenFPM's CUDA-style GPU sources.  The backend is an
 # installation property: consumers keep using the original .cu files and do
 # not need backend-specific targets or build rules.
-function(openfpm_add_gpu_executable target)
+#
+# This is a macro because enable_language() does not work inside a function.
+macro(openfpm_add_gpu_executable target)
+    if ("${OPENFPM_CUDA_ON_BACKEND}" STREQUAL "CUDA")
+        enable_language(CUDA)
+    endif()
+    _openfpm_add_gpu_executable(${target} ${ARGN})
+endmacro()
+
+function(_openfpm_add_gpu_executable target)
     set(options)
     set(one_value_args)
     set(multi_value_args SOURCES)
@@ -22,7 +31,6 @@ function(openfpm_add_gpu_executable target)
 
     set(_openfpm_gpu_backend "${OPENFPM_CUDA_ON_BACKEND}")
     if (_openfpm_gpu_backend STREQUAL "CUDA")
-        enable_language(CUDA)
         add_executable(${target} ${OPENFPM_GPU_SOURCES})
         set_target_properties(${target} PROPERTIES
             CUDA_STANDARD 17

@@ -21,6 +21,11 @@ typedef hipDeviceProp_t cudaDeviceProp_t;
 typedef cudaDeviceProp_t cudaDeviceProp;
 typedef hipEvent_t cudaEvent_t;
 typedef hipFuncAttributes cudaFuncAttributes;
+typedef hipDeviceAttribute_t cudaDeviceAttr;
+
+constexpr cudaDeviceAttr cudaDevAttrClockRate = hipDeviceAttributeClockRate;
+constexpr cudaDeviceAttr cudaDevAttrMemoryClockRate = hipDeviceAttributeMemoryClockRate;
+constexpr cudaDeviceAttr cudaDevAttrGlobalMemoryBusWidth = hipDeviceAttributeMemoryBusWidth;
 
 
 #define cudaSuccess hipSuccess
@@ -109,6 +114,11 @@ static cudaError_t cudaFuncGetAttributes ( cudaFuncAttributes* attr, const void*
 static cudaError_t cudaGetDeviceProperties ( cudaDeviceProp* prop, int  device )
 {
     return hipGetDeviceProperties(prop,device);
+}
+
+static cudaError_t cudaDeviceGetAttribute ( int* value, cudaDeviceAttr attr, int  device )
+{
+    return hipDeviceGetAttribute(value,attr,device);
 }
 
 static cudaError_t cudaEventCreate ( cudaEvent_t* event )
